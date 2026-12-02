@@ -8,3 +8,6 @@ __pycache__/
 social.private.json
 social.private.*
 .env.*
+
+meta.private.json
+meta.private.*
