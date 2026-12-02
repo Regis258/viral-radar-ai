@@ -3,3 +3,8 @@ __pycache__/
 .env
 *.sqlite3
 *backup*.json
+
+# Never commit local authenticated data
+social.private.json
+social.private.*
+.env.*
