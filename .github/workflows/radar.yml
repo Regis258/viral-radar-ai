@@ -5,7 +5,7 @@ on:
     - cron: '17,47 * * * *'
   push:
     branches: [main]
-    paths: ['index.html', 'collector.py', 'test_radar.py', '.github/workflows/radar.yml']
+    paths: ['index.html', 'collector.py', 'test_radar.py', 'social_collector.py', 'test_social.py', '.github/workflows/radar.yml']
 permissions:
   contents: write
   pages: write
@@ -24,20 +24,28 @@ jobs:
         with:
           ref: main
       - name: Executar testes
-        run: python3 -m unittest -v test_radar
+        run: python3 -m unittest -v test_radar test_social
       - name: Atualizar fontes publicas
         run: python3 collector.py
+      - name: Coletar TikTok somente com autorizacao explicita
+        env:
+          TIKTOK_PUBLIC_DATA_APPROVED: ${{ vars.TIKTOK_PUBLIC_DATA_APPROVED }}
+          TIKTOK_ADS_TOKEN: ${{ secrets.TIKTOK_ADS_TOKEN }}
+          TIKTOK_ADVERTISER_ID: ${{ secrets.TIKTOK_ADVERTISER_ID }}
+          TIKTOK_ORGANIC_TOKEN: ${{ secrets.TIKTOK_ORGANIC_TOKEN }}
+          TIKTOK_BUSINESS_ID: ${{ secrets.TIKTOK_BUSINESS_ID }}
+        run: python3 social_collector.py --public
       - name: Salvar historico publico
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data.json
+          git add data.json social.json
           if ! git diff --cached --quiet; then git commit -m 'Atualiza dados publicos do radar'; git push origin HEAD:main; fi
       - uses: actions/configure-pages@v5
       - name: Preparar site
         run: |
           mkdir public
-          cp index.html data.json public/
+          cp index.html data.json social.json public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
