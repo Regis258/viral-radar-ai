@@ -5,7 +5,7 @@ on:
     - cron: '17,47 * * * *'
   push:
     branches: [main]
-    paths: ['index.html', 'collector.py', 'test_radar.py', 'social_collector.py', 'test_social.py', '.github/workflows/radar.yml']
+    paths: ['index.html', 'collector.py', 'test_radar.py', 'social_collector.py', 'test_social.py', 'meta_collector.py', 'test_meta.py', '.github/workflows/radar.yml']
 permissions:
   contents: write
   pages: write
@@ -24,7 +24,11 @@ jobs:
         with:
           ref: main
       - name: Executar testes
-        run: python3 -m unittest -v test_radar test_social
+        run: python3 -m unittest -v test_radar test_social test_meta
+      - name: Verificar sintaxe JavaScript
+        run: |
+          python3 -c "from pathlib import Path; s=Path('index.html').read_text(); Path('/tmp/radar.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
+          node --check /tmp/radar.js
       - name: Atualizar fontes publicas
         run: python3 collector.py
       - name: Coletar TikTok somente com autorizacao explicita
