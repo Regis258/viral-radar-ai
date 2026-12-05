@@ -1,11 +1,7 @@
 name: Coletar e publicar radar
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17,47 * * * *'
-  push:
-    branches: [main]
-    paths: ['index.html', 'collector.py', 'test_radar.py', 'social_collector.py', 'test_social.py', 'meta_collector.py', 'test_meta.py', '.github/workflows/radar.yml']
+  # Projeto encerrado: sem coleta agendada ou disparada por código.
 permissions:
   contents: write
   pages: write
